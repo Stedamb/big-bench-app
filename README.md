@@ -5,10 +5,10 @@
 A modern web application to discover, track, and visit the Big Benches (Panchine Giganti) across Italy and Europe.
 
 ## ✨ Features
-- **Live Interactive Map**: Explore 450+ official benches with real-time data.
+- **Live Interactive Map**: Explore 480+ official benches and 60+ under construction.
 - **Custom Markers**: Markers reflect the actual colors of each bench.
 - **Personal Progress**: Log in to mark benches as visited and track your progress.
-- **Rich Details**: View descriptions, artists, and locations for every installation.
+- **Bench Pages**: Colors, location, Google reviews, and the shops that stamp the paper passport.
 
 ## 🛠️ Tech Stack
 - **Frontend**: React, TypeScript, Vite, Tailwind CSS, shadcn/ui.
@@ -108,7 +108,10 @@ history.
 Visual rules, tokens and the reasons behind them are in [`DESIGN.md`](DESIGN.md).
 
 ## 📂 Data Sources
-This project uses data inspired by the Big Bench Community Project. The data is synchronized from GeoJSON sources and enriched with automated color extraction tools.
+Bench data comes from the [Big Bench Community Project](https://bigbenchcommunityproject.org/):
+its public map for the benches, its "Dove trovare timbri e passaporti" PDF for
+the stamp shops. Marker colors are extracted from the official icons. How to
+refresh both is in [`PROJECT.md`](PROJECT.md#-keeping-the-catalogue-up-to-date).
 
 ## 🤝 Contributing
 Issues and pull requests are welcome. Please open an issue first to discuss

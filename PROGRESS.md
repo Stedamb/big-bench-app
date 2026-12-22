@@ -12,7 +12,8 @@ Roadmap and changelog for Big Bench App. Implementation details live in
 - [ ] **Profile editing** — avatar and bio.
 - [ ] **Client-side image compression** before upload, to reduce storage usage.
 - [ ] **Cleanup** — single source for the reviews cache TTL.
-- [ ] **Catalogue data** — apply `20261222100000_clean_catalogue_data.sql`; fix the country of the benches in Visnjan (Croatia) and Vipava (Slovenia).
+- [ ] **Capacitor 9** — then drop the security overrides in `pnpm-workspace.yaml`.
+- [ ] **Catalogue data** — add benches 459 (Matera) and 464 (Seggiano) once official; confirm the stamp shops of bench 18; fix the country of the benches in Visnjan (Croatia) and Vipava (Slovenia).
 
 ## Changelog
 
@@ -22,6 +23,10 @@ Roadmap and changelog for Big Bench App. Implementation details live in
 - **Accessibility.** Text contrast, 44px controls, labelled markers, skip link, focus moved into the bench drawer, reduced-motion support.
 - **Visited benches** live in one shared query cache, fixing a race that could lose visits and counters that disagreed between components.
 - **Catalogue names** are normalised for display (`CARRU'` → Carrù) and duplicate stamp shops are merged.
+- **Catalogue sync.** Benches 465–487 and 444 added from the official map; stamp shops replaced with the 1198 of the official PDF; wrong provinces corrected.
+- **Stamp shops** with several numbers or emails get one working link for each.
+- **Theme switch** uses a blurred wave in the brand orange.
+- **Security.** All open Dependabot alerts resolved, for the web app and `mobile/`.
 - **Tooling.** Strict TypeScript, unit tests for the domain logic, `pnpm verify`, GitHub Actions. Unused UI components and dependencies removed; fonts self-hosted.
 
 ### 2026-10
