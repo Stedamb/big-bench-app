@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { PageLoader } from "@/components/layout/AppShell";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { z } from "zod";
-import { Camera, Loader2, LogOut, User as UserIcon } from "lucide-react";
-import Header from "@/components/layout/Header";
+import { Camera, Loader2, LogOut } from "lucide-react";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ const profileSchema = z.object({
 });
 
 const Settings = () => {
+  useDocumentTitle("Impostazioni");
   const navigate = useNavigate();
   const { user, loading: authLoading, signOut } = useAuth();
 
@@ -35,30 +37,24 @@ const Settings = () => {
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!authLoading && !user) navigate("/auth", { replace: true });
-  }, [user, authLoading, navigate]);
-
-  useEffect(() => {
-    if (!user) {
-      // Without a user there is nothing to load; clear the spinner so the
-      // redirect effect (above) can handle the unauthenticated state without
-      // leaving the page stuck on the loading indicator.
-      setLoading(false);
-      return;
-    }
+    if (!user) return; // ProtectedRoute handles the redirect
     let cancelled = false;
     (async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("display_name, username, bio, avatar_url")
         .eq("id", user.id)
         .maybeSingle();
       if (cancelled) return;
+      // Saving over a profile that never loaded would blank it.
+      setLoadFailed(!!error);
+      if (error) toast.error("Profilo non caricato. Ricarica la pagina per modificarlo.");
       if (data) {
         setDisplayName(data.display_name ?? "");
         setUsername(data.username ?? "");
@@ -133,7 +129,8 @@ const Settings = () => {
         .from("bench-photos")
         .getPublicUrl(filePath);
 
-      setAvatarUrl(publicUrl);
+      // The path is stable, so a version query is what defeats the CDN cache.
+      setAvatarUrl(`${publicUrl}?v=${Date.now()}`);
       toast.success("Avatar caricato. Salva il profilo per confermare.");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Errore durante il caricamento";
@@ -145,38 +142,26 @@ const Settings = () => {
   };
 
   if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <Header />
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   const initials = (displayName || user?.email || "?").slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
+    <div className="flex-1 flex flex-col">
 
-      <main className="container max-w-2xl py-8 lg:py-12">
-        <div className="text-center mb-8">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2">
-            Profilo Utente
-          </p>
-          <h1 className="font-display text-4xl font-bold">Impostazioni</h1>
-          <div className="editorial-rule-double my-4" />
+      <main className="container max-w-2xl px-5 sm:px-8 py-10 sm:py-14">
+        <div className="mb-8">
+          <h1 className="text-4xl sm:text-5xl">Impostazioni</h1>
         </div>
 
-        <form onSubmit={handleSave} className="bg-card border border-border rounded-md p-6 space-y-6">
+        <form onSubmit={handleSave} className="bg-card border border-border rounded-xl p-6 space-y-6">
           {/* Avatar with hover upload */}
           <div className="flex items-center gap-4">
             <div className="relative group">
               <Avatar className="w-16 h-16 ring-2 ring-border">
                 <AvatarImage src={avatarUrl || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || undefined} alt={displayName} />
-                <AvatarFallback className="bg-primary text-primary-foreground font-display font-bold">
+                <AvatarFallback className="bg-primary text-primary-foreground font-medium">
                   {initials}
                 </AvatarFallback>
               </Avatar>
@@ -185,7 +170,7 @@ const Settings = () => {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
                 aria-label="Carica foto profilo"
-                className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute inset-0 flex items-center justify-center rounded-full bg-black/50 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 transition-opacity"
               >
                 {uploading ? (
                   <Loader2 className="w-5 h-5 animate-spin text-white" />
@@ -196,21 +181,19 @@ const Settings = () => {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={handleAvatarUpload}
               />
             </div>
             <div>
-              <p className="font-display font-bold text-lg">{displayName || "Utente"}</p>
-              <p className="text-xs text-muted-foreground">{user?.email}</p>
+              <p className="font-medium text-lg">{displayName || "Utente"}</p>
+              <p className="text-sm text-muted-foreground">{user?.email}</p>
             </div>
           </div>
 
-          <div className="editorial-rule" />
-
           <div className="space-y-1.5">
-            <Label htmlFor="display_name" className="text-xs uppercase tracking-wider">
+            <Label htmlFor="display_name">
               Nome
             </Label>
             <Input
@@ -224,7 +207,7 @@ const Settings = () => {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="username" className="text-xs uppercase tracking-wider">
+            <Label htmlFor="username">
               Username
             </Label>
             <Input
@@ -237,7 +220,7 @@ const Settings = () => {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="bio" className="text-xs uppercase tracking-wider">
+            <Label htmlFor="bio">
               Bio
             </Label>
             <Textarea
@@ -251,15 +234,15 @@ const Settings = () => {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="submit" disabled={saving} className="flex-1 gap-2 h-11">
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserIcon className="w-4 h-4" />}
+            <Button type="submit" disabled={saving || uploading || loadFailed} className="flex-1 gap-2 h-11">
+              {saving && <Loader2 aria-hidden className="animate-spin" />}
               Salva modifiche
             </Button>
           </div>
         </form>
 
-        <div className="mt-6 bg-card border border-border rounded-md p-6">
-          <h2 className="font-display text-xs uppercase tracking-[0.25em] text-muted-foreground mb-3">
+        <div className="mt-6 bg-card border border-border rounded-xl p-6">
+          <h2 className="text-2xl mb-3">
             Account
           </h2>
           <Button

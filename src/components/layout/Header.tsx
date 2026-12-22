@@ -22,7 +22,6 @@ const Header = () => {
   const { user, signOut } = useAuth();
   const { resolvedTheme, setTheme } = useThemeTransition();
   const { playHaptic } = useHaptics();
-  const isHome = location.pathname === "/";
 
   const handleSignOut = async () => {
     try {
@@ -40,8 +39,8 @@ const Header = () => {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-1000 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="container py-3 flex items-center justify-between">
+    <header className="sticky top-0 z-1000 border-b border-border bg-background">
+      <div className="container px-4 sm:px-8 py-2 flex items-center justify-between">
 
         {/* Logo */}
         <Link to="/" className="flex items-center gap-2.5 group">
@@ -52,13 +51,13 @@ const Header = () => {
             <span className="font-display text-base leading-tight tracking-tight text-foreground">
               Big Bench
             </span>
-            <span className="text-[10px] text-muted-foreground tracking-widest uppercase font-sans">
-              Community Project
+            <span className="text-xs text-muted-foreground">
+              Mappa e passaporto
             </span>
           </div>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:gap-6">
+        <nav aria-label="Principale" className="flex items-center gap-1 sm:gap-6">
           {/* Desktop nav links */}
           {[
             { to: "/", label: "Mappa", icon: MapPin },
@@ -70,7 +69,8 @@ const Header = () => {
               <Link
                 key={to}
                 to={to}
-                className={`hidden sm:flex items-center gap-1.5 text-sm transition-colors duration-150 ${
+                aria-current={active ? "page" : undefined}
+                className={`hidden sm:flex items-center gap-1.5 py-3 text-sm transition-colors duration-150 ${
                   active
                     ? "text-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground"
@@ -87,9 +87,9 @@ const Header = () => {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="rounded-full focus:outline-hidden" aria-label="Apri menu utente">
+                  <button className="rounded-full size-11 grid place-items-center focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring" aria-label="Apri menu utente">
                     <Avatar className="w-8 h-8">
-                      <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} alt="Avatar" />
+                      <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} alt="" />
                       <AvatarFallback className="bg-primary/10 text-primary text-xs font-medium">
                         {initials}
                       </AvatarFallback>
@@ -133,14 +133,13 @@ const Header = () => {
                     playHaptic("light");
                     setTheme(resolvedTheme === "dark" ? "light" : "dark");
                   }}
-                  aria-label="Toggle theme"
-                  className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150"
+                  aria-label={resolvedTheme === "dark" ? "Passa alla modalità chiara" : "Passa alla modalità scura"}
+                  className="size-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150"
                 >
                   {resolvedTheme === "dark" ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 </button>
-                <Button size="sm" variant="outline" onClick={() => navigate("/auth")} className="gap-1.5">
-                  <LogIn className="w-3.5 h-3.5" />
-                  Accedi
+                <Button asChild variant="outline">
+                  <Link to="/auth"><LogIn aria-hidden /> Accedi</Link>
                 </Button>
               </>
             )}

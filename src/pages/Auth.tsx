@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { ArrowLeft, Loader2, Mail, Mountain } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isNativeApp, signInWithGoogleNative } from "@/lib/nativeAuth";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -20,15 +21,17 @@ const passwordSchema = z
 const Auth = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? "/";
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  useDocumentTitle(mode === "signin" ? "Accedi" : "Registrati");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) navigate("/", { replace: true });
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user) navigate(from, { replace: true });
+  }, [user, authLoading, navigate, from]);
 
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,8 +59,7 @@ const Auth = () => {
           password: passwordParsed.data,
         });
         if (error) throw error;
-        toast.success("Bentornato!");
-        navigate("/", { replace: true });
+        toast.success("Accesso effettuato");
       }
     } catch (err) {
       const message = err instanceof Error ? err.message : "Errore sconosciuto";
@@ -103,45 +105,38 @@ const Auth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <div className="flex-1 flex flex-col">
       <div className="container py-4">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground hover:text-primary transition-colors"
+          className="inline-flex items-center gap-1.5 h-11 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Torna alla Mappa
+          Torna alla mappa
         </Link>
       </div>
 
       <main className="flex-1 flex items-center justify-center px-4 pb-12">
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <div className="inline-flex w-12 h-12 rounded-sm bg-primary items-center justify-center mb-4">
-              <Mountain className="w-6 h-6 text-primary-foreground" />
-            </div>
-            <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2">
-              BigBenchApp
-            </p>
-            <h1 className="font-display text-4xl font-bold leading-tight">
-              {mode === "signin" ? "Bentornato" : "Unisciti a noi"}
+            <h1 className="text-4xl sm:text-5xl">
+              {mode === "signin" ? "Accedi" : "Crea il tuo account"}
             </h1>
-            <div className="editorial-rule-double my-4" />
-            <p className="font-editorial italic text-muted-foreground">
+            <p className="mt-2 text-muted-foreground">
               {mode === "signin"
                 ? "Accedi per continuare la tua collezione di panchine"
                 : "Crea un account per salvare il tuo passaporto"}
             </p>
           </div>
 
-          <div className="bg-card border border-border rounded-md p-6 shadow-(--shadow-card)">
+          <div className="bg-card border border-border rounded-xl p-6">
             <Button
               variant="outline"
               className="w-full h-11 gap-2"
               onClick={handleGoogle}
               disabled={loading}
             >
-              <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <svg aria-hidden className="w-4 h-4" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
@@ -152,7 +147,7 @@ const Auth = () => {
 
             <div className="flex items-center gap-3 my-5">
               <div className="flex-1 h-px bg-border" />
-              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 oppure
               </span>
               <div className="flex-1 h-px bg-border" />
@@ -161,11 +156,12 @@ const Auth = () => {
             <form onSubmit={handleEmailSubmit} className="space-y-4">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="displayName" className="text-xs uppercase tracking-wider">
+                  <Label htmlFor="displayName">
                     Nome
                   </Label>
                   <Input
                     id="displayName"
+                    autoComplete="name"
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
@@ -176,11 +172,12 @@ const Auth = () => {
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-xs uppercase tracking-wider">
+                <Label htmlFor="email">
                   Email
                 </Label>
                 <Input
                   id="email"
+                  autoComplete="email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -191,11 +188,12 @@ const Auth = () => {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-xs uppercase tracking-wider">
+                <Label htmlFor="password">
                   Password
                 </Label>
                 <Input
                   id="password"
+                  autoComplete={mode === "signin" ? "current-password" : "new-password"}
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -207,21 +205,17 @@ const Auth = () => {
               </div>
 
               <Button type="submit" className="w-full h-11 gap-2" disabled={loading}>
-                {loading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Mail className="w-4 h-4" />
-                )}
+                {loading && <Loader2 aria-hidden className="animate-spin" />}
                 {mode === "signin" ? "Accedi" : "Crea account"}
               </Button>
             </form>
 
-            <p className="text-center text-sm text-muted-foreground mt-5 font-editorial">
+            <p className="text-center text-sm text-muted-foreground mt-4">
               {mode === "signin" ? "Non hai un account?" : "Hai già un account?"}{" "}
               <button
                 type="button"
                 onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-                className="text-primary font-medium hover:underline"
+                className="h-11 px-1 text-primary font-medium underline underline-offset-4"
               >
                 {mode === "signin" ? "Registrati" : "Accedi"}
               </button>

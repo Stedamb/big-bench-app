@@ -14,6 +14,234 @@ export type Database = {
   }
   public: {
     Tables: {
+      benches: {
+        Row: {
+          altitude_m: number | null
+          artist: string | null
+          colors: string[] | null
+          country: string
+          created_at: string
+          description: string | null
+          id: number
+          image_url: string | null
+          installed_on: string | null
+          is_official: boolean
+          is_wip: boolean
+          lat: number
+          lng: number
+          location: string
+          name: string
+          province: string | null
+          region: string | null
+          slug: string
+          source_marker_id: number | null
+          source_url: string | null
+          updated_at: string
+        }
+        Insert: {
+          altitude_m?: number | null
+          artist?: string | null
+          colors?: string[] | null
+          country?: string
+          created_at?: string
+          description?: string | null
+          id: number
+          image_url?: string | null
+          installed_on?: string | null
+          is_official?: boolean
+          is_wip?: boolean
+          lat: number
+          lng: number
+          location: string
+          name: string
+          province?: string | null
+          region?: string | null
+          slug: string
+          source_marker_id?: number | null
+          source_url?: string | null
+          updated_at?: string
+        }
+        Update: {
+          altitude_m?: number | null
+          artist?: string | null
+          colors?: string[] | null
+          country?: string
+          created_at?: string
+          description?: string | null
+          id?: number
+          image_url?: string | null
+          installed_on?: string | null
+          is_official?: boolean
+          is_wip?: boolean
+          lat?: number
+          lng?: number
+          location?: string
+          name?: string
+          province?: string | null
+          region?: string | null
+          slug?: string
+          source_marker_id?: number | null
+          source_url?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      bench_colors: {
+        Row: {
+          bench_id: number
+          color_hex: string
+          color_name: string | null
+          sort_order: number
+        }
+        Insert: {
+          bench_id: number
+          color_hex: string
+          color_name?: string | null
+          sort_order?: number
+        }
+        Update: {
+          bench_id?: number
+          color_hex?: string
+          color_name?: string | null
+          sort_order?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bench_colors_bench_id_fkey"
+            columns: ["bench_id"]
+            isOneToOne: false
+            referencedRelation: "benches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stamp_locations: {
+        Row: {
+          address: string | null
+          bench_id: number
+          created_at: string
+          email: string | null
+          id: string
+          location_type: string | null
+          name: string
+          notes: string | null
+          opening_hours: string | null
+          phone: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          bench_id: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          location_type?: string | null
+          name: string
+          notes?: string | null
+          opening_hours?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          bench_id?: number
+          created_at?: string
+          email?: string | null
+          id?: string
+          location_type?: string | null
+          name?: string
+          notes?: string | null
+          opening_hours?: string | null
+          phone?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stamp_locations_bench_id_fkey"
+            columns: ["bench_id"]
+            isOneToOne: false
+            referencedRelation: "benches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_posts: {
+        Row: {
+          bench_id: number
+          content: string | null
+          created_at: string
+          id: string
+          rating: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          bench_id: number
+          content?: string | null
+          created_at?: string
+          id?: string
+          rating?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bench_id?: number
+          content?: string | null
+          created_at?: string
+          id?: string
+          rating?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_bench_id_fkey"
+            columns: ["bench_id"]
+            isOneToOne: false
+            referencedRelation: "benches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_posts_user_id_profiles_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_post_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          post_id: string
+          storage_path: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          post_id: string
+          storage_path: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          post_id?: string
+          storage_path?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_post_images_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "community_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -99,7 +327,15 @@ export type Database = {
           rating?: number | null
           relative_time?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "google_reviews_bench_id_fkey"
+            columns: ["bench_id"]
+            isOneToOne: false
+            referencedRelation: "benches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       visited_benches: {
         Row: {

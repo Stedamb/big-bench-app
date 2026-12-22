@@ -1,19 +1,14 @@
-import { Navigate } from "react-router-dom";
-import { Loader2 } from "lucide-react";
+import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { PageLoader } from "@/components/layout/AppShell";
 import { useAuth } from "@/contexts/AuthContext";
 
-const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+const ProtectedRoute = ({ children }: { children: ReactNode }) => {
   const { user, loading } = useAuth();
+  const { pathname } = useLocation();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
-  if (!user) return <Navigate to="/auth" replace />;
+  if (loading) return <PageLoader />;
+  if (!user) return <Navigate to="/auth" replace state={{ from: pathname }} />;
   return <>{children}</>;
 };
 

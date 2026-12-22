@@ -1,8 +1,8 @@
-import { MapPin, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import VisitedButton from "@/components/blocks/VisitedButton";
+import { BenchNumber, BenchPlace } from "@/components/blocks/BenchHeader";
 import type { Bench } from "@/hooks/useBenches";
-import { translateRegion } from "@/lib/constants";
 import { useHaptics } from "@/lib/haptics";
 
 interface BenchPopupProps {
@@ -13,43 +13,25 @@ interface BenchPopupProps {
 }
 
 const BenchPopup = ({ bench, visited, onToggleVisited, onViewDetail }: BenchPopupProps) => {
-  const color = bench.colors?.[0] || "hsl(var(--primary))";
   const { playHaptic } = useHaptics();
 
   return (
-    <div className="p-3 min-w-[240px] max-w-[280px]">
-      {/* Number + name */}
-        <div
-          className="w-12 h-8 rounded-lg shrink-0 flex items-center justify-center text-xs font-medium text-white mb-2"
-          style={{ backgroundColor: color }}
-        >
-          {bench.number}
-        </div>
-      <div className="flex items-start gap-2.5 mb-3">
-        <div className="overflow-hidden">
-          <h3 className="font-display text-base leading-tight truncate">{bench.name}</h3>
-          <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5 truncate">
-            <MapPin className="w-3 h-3 shrink-0" />
-            {bench.location}{bench.region ? `, ${translateRegion(bench.region)}` : ""}
-          </p>
-        </div>
-      </div>
+    <div className="w-72 p-4">
+      <BenchNumber bench={bench} />
+      <h2 className="mt-3 font-display text-xl leading-tight text-balance">{bench.name}</h2>
+      <BenchPlace bench={bench} className="mt-1 text-sm" />
 
-      {/* Actions */}
-      <div className="flex items-center gap-2 pt-3 border-t border-border">
-        <VisitedButton visited={visited} onToggleVisited={onToggleVisited} className="text-xs h-8 flex-1" />
+      <div className="mt-4 grid gap-2">
+        <VisitedButton visited={visited} onToggleVisited={onToggleVisited} className="h-11 w-full" />
         <Button
-          size="sm"
-          variant="default"
-          className="text-xs h-8 gap-1 flex-1"
-          onClick={(e) => {
-            e.stopPropagation();
+          variant="outline"
+          className="h-11 w-full"
+          onClick={() => {
             playHaptic("light");
             onViewDetail();
           }}
         >
-          Info
-          <ArrowRight className="w-3 h-3" />
+          Scopri la panchina <ArrowRight aria-hidden />
         </Button>
       </div>
     </div>

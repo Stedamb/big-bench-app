@@ -1,6 +1,10 @@
+import { prefersReducedMotion } from "@/lib/utils";
+
 let timeouts: ReturnType<typeof setTimeout>[] = [];
 
 export function startThemeTransition(callback: () => void) {
+  if (prefersReducedMotion()) return callback();
+
   timeouts.forEach(clearTimeout);
   timeouts = [];
 

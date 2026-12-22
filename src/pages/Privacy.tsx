@@ -1,20 +1,16 @@
-import Header from "@/components/layout/Header";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import Footer from "@/components/layout/Footer";
 
 const Privacy = () => {
+  useDocumentTitle("Privacy Policy");
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <main className="container max-w-2xl py-8 lg:py-12 flex-1">
-        <div className="text-center mb-8">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2">
-            Legale
-          </p>
-          <h1 className="font-display text-4xl font-bold">Privacy Policy</h1>
-          <div className="editorial-rule-double my-4" />
+    <div className="flex-1 flex flex-col">
+      <main className="container max-w-2xl px-5 sm:px-8 py-10 sm:py-14 flex-1">
+        <div className="mb-8">
+          <h1 className="text-4xl sm:text-5xl">Privacy Policy</h1>
         </div>
 
-        <div className="prose prose-sm max-w-none space-y-4 text-sm text-muted-foreground">
+        <div className="space-y-4 text-base leading-relaxed text-foreground/85">
           <p>
             BigBenchApp raccoglie l'indirizzo email al momento della registrazione e, su base
             volontaria, nome, username, bio, avatar e fotografie caricate nel Guestbook.

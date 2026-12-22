@@ -7,7 +7,6 @@ A modern web application to discover, track, and visit the Big Benches (Panchine
 ## ✨ Features
 - **Live Interactive Map**: Explore 450+ official benches with real-time data.
 - **Custom Markers**: Markers reflect the actual colors of each bench.
-- **WIP Tracking**: See which benches are currently under construction.
 - **Personal Progress**: Log in to mark benches as visited and track your progress.
 - **Rich Details**: View descriptions, artists, and locations for every installation.
 
@@ -35,6 +34,7 @@ Create a `.env` file in the root:
 ```env
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key
+VITE_CARTO_API_KEY=your-carto-key   # optional
 ```
 
 ### 4. Database Setup
@@ -46,6 +46,17 @@ VITE_SUPABASE_PUBLISHABLE_KEY=your-anon-key
 ```bash
 pnpm dev
 ```
+
+Without `VITE_CARTO_API_KEY` the map falls back to plain OpenStreetMap tiles,
+so a fresh clone works with the two Supabase variables alone.
+
+### 6. Check your changes
+```bash
+pnpm verify   # lint, strict typecheck, unit tests, production build
+```
+
+The same four checks run in parallel on GitHub Actions for every push to `main`
+and every pull request.
 
 ## 📱 Mobile App (Android)
 
@@ -92,6 +103,9 @@ concept before the Capacitor decision. It is **not maintained** — kept only
 as reference for a possible future fully-native track. See
 `docs/brainstorms/2026-07-02-expo-port-requirements.md` for the decision
 history.
+
+## 🎨 Design
+Visual rules, tokens and the reasons behind them are in [`DESIGN.md`](DESIGN.md).
 
 ## 📂 Data Sources
 This project uses data inspired by the Big Bench Community Project. The data is synchronized from GeoJSON sources and enriched with automated color extraction tools.

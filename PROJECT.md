@@ -6,15 +6,15 @@ The Big Bench App has been transitioned from a static React application to a dyn
 ## 🏗️ Technical Architecture
 
 ### Frontend
-- **Framework**: React 18 with TypeScript & Vite.
-- **State Management**: TanStack Query (React Query) for efficient caching of database results.
+- **Framework**: React 19 with TypeScript (strict) & Vite.
+- **State Management**: TanStack Query (React Query) for all server state, including a shared cache of visited benches.
 - **Map Engine**: Leaflet (React-Leaflet) using custom SVG markers.
 - **Styling**: Tailwind CSS + shadcn/ui.
 
 ### Backend (Supabase)
 - **Database**: PostgreSQL with Row Level Security (RLS) enabled.
 - **Authentication**: Managed via Supabase Auth.
-- **Storage**: (Planned) For user-uploaded photos.
+- **Storage**: Guestbook photos and avatars, scoped to the owner's path.
 
 ## 📊 Database Schema
 
@@ -49,6 +49,7 @@ The migration from `benches.geojson` to Supabase involved a specialized Node.js 
 4.  **Deduplication**: Handled overlapping entries between the GeoJSON and existing manual records.
 
 ## 🗺️ Map Implementation
-- **Custom Bicolor Markers**: Markers support dual-color gradients for benches with multiple colors.
-- **Dynamic Bounds**: The map automatically adjusts its viewport to include all benches in the current dataset.
+- **Custom Bicolor Markers**: Markers split into two halves for benches with multiple colors.
+- **Dynamic Bounds**: The map opens on Italy, where 97% of the benches are, then fits the results of each search or filter.
+- **Visited benches**: Their markers show a tick instead of the bench glyph.
 - **Performance**: Marker rendering is optimized for 500+ points on the map.

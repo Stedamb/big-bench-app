@@ -1,85 +1,67 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Check, LogIn, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Check, CircleHelp } from "lucide-react";
-import { useHaptics } from "@/lib/haptics";
 import { useAuth } from "@/contexts/AuthContext";
+import { useHaptics } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
 
 interface VisitedButtonProps {
   visited: boolean;
   onToggleVisited: () => void;
   className?: string;
-  benchId?: number;
 }
 
-const CONFIRM_TIMEOUT = 2000;
+const CONFIRM_TIMEOUT = 3000;
 
 /**
- * A stateful button to toggle the visited status of a bench.
- * Includes confirmation logic, haptics, and a marquee for guest users.
+ * Marks a bench as visited in one tap. Removing a visit is the destructive
+ * direction, so that is the one asking for a second tap.
  */
-const VisitedButton = ({ visited, onToggleVisited, className = "", benchId }: VisitedButtonProps) => {
+const VisitedButton = ({ visited, onToggleVisited, className }: VisitedButtonProps) => {
   const { user } = useAuth();
-  const [confirming, setConfirming] = useState(false);
-  const [visitKey, setVisitKey] = useState(0);
+  const location = useLocation();
   const { playHaptic } = useHaptics();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [confirming, setConfirming] = useState(false);
+  const [justMarked, setJustMarked] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => {
-    clearTimer();
-    setConfirming(false);
-    return () => {
-      clearTimer();
-    };
-  }, [benchId]);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
-  const clearTimer = () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = undefined;
+  if (!user && !visited) {
+    return (
+      <Button asChild variant="secondary" className={className}>
+        <Link to="/auth" state={{ from: location.pathname }}>
+          <LogIn aria-hidden /> Accedi per segnarla
+        </Link>
+      </Button>
+    );
+  }
+
+  const handleClick = () => {
+    clearTimeout(timer.current);
+    if (visited && !confirming) {
+      playHaptic("light");
+      setConfirming(true);
+      timer.current = setTimeout(() => setConfirming(false), CONFIRM_TIMEOUT);
+      return;
     }
+    playHaptic(visited ? "medium" : "success");
+    setConfirming(false);
+    setJustMarked(!visited);
+    onToggleVisited();
   };
-
-  const isJustVisited = visited && visitKey > 0;
 
   return (
     <Button
-      variant={visited ? "accent" : "secondary"}
-      disabled={!user && !visited}
-      className={`${confirming ? "text-amber-700" : ""} ${isJustVisited ? "animate-pop" : ""} relative overflow-hidden ${className}`}
-      onClick={() => {
-        playHaptic('light');
-        if (!visited && !confirming) {
-          setConfirming(true);
-          timerRef.current = setTimeout(() => setConfirming(false), CONFIRM_TIMEOUT);
-        } else {
-          clearTimer();
-          setConfirming(false);
-          onToggleVisited();
-          setVisitKey(k => k + 1);
-        }
-      }}
+      variant={confirming ? "outline" : visited ? "accent" : "default"}
+      className={cn(justMarked && visited && "animate-pop", className)}
+      onClick={handleClick}
     >
-      {confirming && (
-        <span
-          className="absolute inset-0 bg-foreground/10 animate-shrink-right"
-          style={{ animationDuration: `${CONFIRM_TIMEOUT}ms` }}
-        />
-      )}
-      <div className="relative z-10 w-full flex items-center justify-center">
-        {confirming ? (
-          <span className="flex items-center gap-2"><CircleHelp className="w-4 h-4" /> CONFERMI?</span>
-        ) : visited ? (
-          <span className="flex items-center gap-2"><Check className="w-4 h-4" /> VISITATA</span>
-        ) : !user ? (
-          <div className="w-full overflow-hidden whitespace-nowrap">
-            <div className="animate-marquee inline-block px-4">
-              ACCEDI PER SALVARE I PROGRESSI &nbsp; · &nbsp; ACCEDI PER SALVARE I PROGRESSI &nbsp; · &nbsp;
-            </div>
-          </div>
-        ) : (
-          <span>NON VISITATA</span>
-        )}
-      </div>
+      {confirming ? <Undo2 aria-hidden /> : <Check aria-hidden />}
+      <span aria-live="polite">
+        {confirming ? "Rimuovere la visita?" : visited ? "Visitata" : "Segna come visitata"}
+      </span>
     </Button>
   );
 };

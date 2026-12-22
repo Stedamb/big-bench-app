@@ -1,36 +1,39 @@
 import { MapPin } from "lucide-react";
 import type { Bench } from "@/hooks/useBenches";
-import { translateRegion } from "@/lib/constants";
+import { benchColors, readableOn } from "@/lib/color";
+import { translateCountry, translateRegion } from "@/lib/constants";
+import { cn } from "@/lib/utils";
 
-interface BenchHeaderProps {
-  bench: Bench;
-  className?: string;
-}
-
-/**
- * Shared component for bench headers, displaying the bench number,
- * colored badges, name, and translated location/region.
- */
-const BenchHeader = ({ bench, className = "" }: BenchHeaderProps) => {
+/** Bench number on a swatch of the bench's own colours. */
+export const BenchNumber = ({ bench, className }: { bench: Bench; className?: string }) => {
+  const { primary, secondary } = benchColors(bench.colors);
   return (
-    <div className={`space-y-1.5 ${className}`}>
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground font-sans tracking-widest uppercase">
-          No. {bench.number}
-        </span>
-        <div className="flex gap-1">
-          {bench.colors?.map((c, i) => (
-            <div key={i} className="w-3 h-3 rounded-full border border-border/50" style={{ backgroundColor: c }} />
-          ))}
-        </div>
-      </div>
-      <h2 className="font-display text-3xl sm:text-5xl leading-none">{bench.name}</h2>
-      <p className="text-sm text-muted-foreground flex items-center gap-1.5">
-        <MapPin className="w-3.5 h-3.5 shrink-0" />
-        {bench.location}{bench.region ? `, ${translateRegion(bench.region)}` : ""}
-      </p>
-    </div>
+    <span className={cn("inline-flex h-7 overflow-hidden rounded-md text-sm", className)}>
+      <span
+        className="flex items-center px-2.5 font-medium tabular-nums"
+        style={{ backgroundColor: primary, color: readableOn(primary) }}
+      >
+        N. {bench.number}
+      </span>
+      {secondary !== primary && (
+        <span aria-hidden className="w-3" style={{ backgroundColor: secondary }} />
+      )}
+    </span>
   );
 };
 
-export default BenchHeader;
+/** "Piemonte (CN)", adding the place only when it differs from the bench name. */
+export const benchPlace = (bench: Bench) => {
+  const area = bench.region ? translateRegion(bench.region) : translateCountry(bench.country);
+  const province = bench.province ? ` (${bench.province})` : "";
+  return bench.location === bench.name
+    ? `${area}${province}`
+    : `${bench.location}, ${area}${province}`;
+};
+
+export const BenchPlace = ({ bench, className }: { bench: Bench; className?: string }) => (
+  <span className={cn("flex items-center gap-1.5 text-muted-foreground", className)}>
+    <MapPin aria-hidden className="size-[1em] shrink-0" />
+    <span className="min-w-0 truncate">{benchPlace(bench)}</span>
+  </span>
+);

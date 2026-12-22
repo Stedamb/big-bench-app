@@ -6,14 +6,23 @@ Roadmap and changelog for Big Bench App. Implementation details live in
 ## Roadmap
 
 - [ ] **Moderation roles** — moderator and admin roles enforced by RLS; moderators can hide and restore Guestbook posts with an audit trail.
-- [ ] **CI** — GitHub Actions pipeline for lint, tests and build; RLS policy tests.
+- [ ] **RLS policy tests** in CI.
 - [ ] **Observability** — structured logging and error reporting for the `fetch-google-reviews` Edge Function.
 - [ ] **Guestbook likes and comments** — UI on top of the existing tables and RLS policies.
 - [ ] **Profile editing** — avatar and bio.
 - [ ] **Client-side image compression** before upload, to reduce storage usage.
-- [ ] **Cleanup** — single `Stars` component; single source for the reviews cache TTL.
+- [ ] **Cleanup** — single source for the reviews cache TTL.
+- [ ] **Catalogue data** — apply `20261222100000_clean_catalogue_data.sql`; fix the country of the benches in Visnjan (Croatia) and Vipava (Slovenia).
 
 ## Changelog
+
+### 2026-12
+
+- **Interface refinement.** Passport stamps in each bench's colours, visited ticks on the map, clusters in the app palette, search by bench number, and explicit empty, loading and error states. Rules in [`DESIGN.md`](DESIGN.md).
+- **Accessibility.** Text contrast, 44px controls, labelled markers, skip link, focus moved into the bench drawer, reduced-motion support.
+- **Visited benches** live in one shared query cache, fixing a race that could lose visits and counters that disagreed between components.
+- **Catalogue names** are normalised for display (`CARRU'` → Carrù) and duplicate stamp shops are merged.
+- **Tooling.** Strict TypeScript, unit tests for the domain logic, `pnpm verify`, GitHub Actions. Unused UI components and dependencies removed; fonts self-hosted.
 
 ### 2026-10
 

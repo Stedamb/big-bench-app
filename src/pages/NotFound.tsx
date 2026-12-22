@@ -1,34 +1,26 @@
-import { useLocation, Link } from "react-router-dom";
-import { useEffect } from "react";
-import Header from "@/components/layout/Header";
+import { Link } from "react-router-dom";
 import Footer from "@/components/layout/Footer";
+import { Button } from "@/components/ui/button";
+import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 const NotFound = () => {
-  const location = useLocation();
-
-  useEffect(() => {
-    console.error("404 Error: User attempted to access non-existent route:", location.pathname);
-  }, [location.pathname]);
+  useDocumentTitle("Pagina non trovata");
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <Header />
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="text-center">
-          <h1 className="font-display text-5xl sm:text-6xl font-bold mb-4">404</h1>
-          <p className="font-editorial text-xl text-muted-foreground mb-6">
-            Pagina non trovata
+    <>
+      <main className="container grid flex-1 place-items-center py-20 text-center">
+        <div className="max-w-sm">
+          <h1 className="mb-3 text-4xl sm:text-5xl">Qui non c'è nessuna panchina</h1>
+          <p className="mb-6 text-muted-foreground">
+            La pagina che cerchi non esiste o è stata spostata.
           </p>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-primary hover:text-primary/80 transition-colors"
-          >
-            Torna alla Mappa
-          </Link>
+          <Button asChild size="lg">
+            <Link to="/">Torna alla mappa</Link>
+          </Button>
         </div>
       </main>
       <Footer />
-    </div>
+    </>
   );
 };
 

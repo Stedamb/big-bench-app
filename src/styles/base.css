@@ -1,9 +1,7 @@
 /* ==========================================================================
    BASE STYLES — Typography, Resets, Global Defaults
-   Fonts: DM Serif Display (headings) + DM Sans (body)
+   Fonts: DM Serif Display (headings, one weight) + DM Sans (everything else)
    ========================================================================== */
-
-/* ---- Font Imports ---- */
 
 /* ---- Global Reset ---- */
 @layer base {
@@ -18,82 +16,81 @@
   }
 
   html {
-    font-size: 15px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--input)) transparent;
+    accent-color: hsl(var(--primary));
   }
 
-  html::-webkit-scrollbar {
-    display: none;
+  ::selection {
+    background: hsl(var(--primary) / 0.22);
   }
 
-  body {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-  }
-
-  body::-webkit-scrollbar {
-    display: none;
-  }
-
-  @media (min-width: 640px) {
-    html {
-      font-size: 16px;
-    }
+  a:focus-visible,
+  button:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'DM Sans', system-ui, sans-serif;
+    font-family: var(--font-sans);
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Soft gradient background */
-    background-image:
-      radial-gradient(ellipse 80% 60% at 10% -10%, hsl(var(--primary) / 0.05), transparent),
-      radial-gradient(ellipse 60% 40% at 90% 110%, hsl(var(--accent) / 0.04), transparent);
-    background-attachment: fixed;
   }
 
-  /* Grain overlay */
-  body::after {
-    content: "";
+  /* Theme change: a wave with long, soft edges crosses the page, blurring what
+     it is about to cover. Each layer is 320vw wide and its solid core only a
+     little wider than the viewport. The curves mirror each other, so the wave
+     slows down in the middle without stopping: the page is fully hidden just
+     around the theme swap (see themeTransition.ts). The orange is fixed in the
+     SVG: --primary would change with the theme mid-wipe. */
+  @keyframes theme-wipe {
+    0%   { transform: translateX(-65.625%); animation-timing-function: cubic-bezier(0.3, 0.5, 0.6, 0.86); }
+    50%  { transform: translateX(0%);       animation-timing-function: cubic-bezier(0.4, 0.14, 0.7, 0.5); }
+    100% { transform: translateX(65.625%); }
+  }
+
+  html.theme-wipe::before,
+  html.theme-wipe::after {
+    content: '';
     position: fixed;
-    inset: 0;
+    inset: 0 -110vw;
     pointer-events: none;
-    z-index: 9998;
-    opacity: 0.04;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-repeat: repeat;
-    background-size: 200px 200px;
-  }
-
-  /* Dark mode: slightly stronger grain */
-  .dark body::after {
-    opacity: 0.055;
-  }
-
-  @keyframes theme-wipe-left {
-    0%   { transform: translateX(-100%); animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
-    50%  { transform: translateX(0%);    animation-timing-function: linear; }
-    50%  { transform: translateX(0%);    animation-timing-function: cubic-bezier(0.755, 0.05, 0.855, 0.06); }
-    100% { transform: translateX(100%);  }
+    will-change: transform;
+    animation: theme-wipe 1.2s both;
   }
 
   html.theme-wipe::before {
-    content: '';
-    position: fixed;
-    inset: 0;
+    z-index: 9998;
+    backdrop-filter: blur(16px);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  html.theme-wipe::after {
     z-index: 9999;
-    background: hsl(16, 60%, 46%);
-    pointer-events: none;
-    animation: theme-wipe-left 1.2s both;
+    background: url('../assets/theme-wipe.svg?inline') center / 100% 100% no-repeat;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'DM Serif Display', Georgia, serif;
-    font-weight: 400;          /* Serif display looks best at regular weight */
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-synthesis: none;      /* the face ships one weight: never fake a bold */
     letter-spacing: -0.01em;
-    line-height: 1.15;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  /* Keep state changes, drop movement. Spinners stay: they signal progress. */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-pop,
+    .animate-page-in {
+      animation: none;
+    }
+
+    [data-vaul-drawer] {
+      transition-duration: 0.01s !important;
+    }
   }
 }

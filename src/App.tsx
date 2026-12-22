@@ -1,14 +1,12 @@
-import { lazy, Suspense } from "react";
+import { lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
-import { AnimatePresence } from "motion/react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
+import AppShell from "@/components/layout/AppShell";
+import ErrorBoundary from "@/components/layout/ErrorBoundary";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
-import PageTransition from "@/components/layout/PageTransition";
 import { useNativeAuthCallback } from "@/lib/nativeAuth";
 
 // Lazy-loaded routes — each page is split into its own JS chunk
@@ -28,16 +26,16 @@ const AnimatedRoutes = () => {
   const location = useLocation();
   useNativeAuthCallback();
   return (
-    <AnimatePresence mode="wait">
-      <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-        <Route path="/auth" element={<PageTransition><Auth /></PageTransition>} />
-        <Route path="/guestbook" element={<PageTransition><Guestbook /></PageTransition>} />
+    <div key={location.pathname} className="animate-page-in flex flex-1 flex-col">
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/auth" element={<Auth />} />
+        <Route path="/guestbook" element={<Guestbook />} />
         <Route
           path="/progress"
           element={
             <ProtectedRoute>
-              <PageTransition><Progress /></PageTransition>
+              <Progress />
             </ProtectedRoute>
           }
         />
@@ -45,35 +43,34 @@ const AnimatedRoutes = () => {
           path="/settings"
           element={
             <ProtectedRoute>
-              <PageTransition><Settings /></PageTransition>
+              <Settings />
             </ProtectedRoute>
           }
         />
-        <Route path="/bench/:id" element={<PageTransition><BenchDetailPage /></PageTransition>} />
-        <Route path="/privacy" element={<PageTransition><Privacy /></PageTransition>} />
-        <Route path="/cookies" element={<PageTransition><Cookies /></PageTransition>} />
-        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+        <Route path="/bench/:id" element={<BenchDetailPage />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
-    </AnimatePresence>
+    </div>
   );
 };
 
 const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange={false}>
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <Suspense fallback={null}>
-            <AnimatedRoutes />
-          </Suspense>
-        </AuthProvider>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-  </ThemeProvider>
+  <ErrorBoundary>
+    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+      <QueryClientProvider client={queryClient}>
+        <Sonner position="top-center" />
+        <BrowserRouter>
+          <AuthProvider>
+            <AppShell>
+              <AnimatedRoutes />
+            </AppShell>
+          </AuthProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
+  </ErrorBoundary>
 );
 
 export default App;

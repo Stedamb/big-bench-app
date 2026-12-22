@@ -2,9 +2,12 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Big Bench App — Mappa e Passaporto</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0d" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="description" content="Mappa interattiva delle panchine giganti (Big Bench) in Italia. Traccia il tuo progresso, firma il guestbook e scopri dove timbrare il passaporto." />
     <meta name="author" content="Big Bench App Team" />
@@ -12,14 +15,16 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:title" content="Big Bench App" />
     <meta property="og:description" content="Mappa interattiva delle panchine giganti in Italia" />
+    <meta property="og:url" content="https://bigbench.app/" />
+    <meta property="og:locale" content="it_IT" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/placeholder.svg" />
+    <meta property="og:image" content="https://bigbench.app/og.png" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Big Bench App" />
     <meta name="twitter:description" content="Mappa interattiva delle panchine giganti in Italia" />
-    <meta name="twitter:image" content="/placeholder.svg" />
+    <meta name="twitter:image" content="https://bigbench.app/og.png" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -41,6 +46,7 @@
 
   <body>
     <div id="root"></div>
+    <noscript>Big Bench App ha bisogno di JavaScript per mostrare la mappa.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

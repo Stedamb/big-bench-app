@@ -26,7 +26,7 @@ const PROVINCE_TO_REGION = {
   CN: 'Piedmont', CO: 'Lombardy', CR: 'Lombardy', CS: 'Calabria', CT: 'Sicily',
   CZ: 'Calabria', EN: 'Sicily', FC: 'Emilia-Romagna', FE: 'Emilia-Romagna',
   FG: 'Apulia', FI: 'Tuscany', FM: 'Marche', FR: 'Lazio', GE: 'Liguria',
-  GO: 'Friuli-Venezia Giulia', GR: 'Tuscany', IM: 'Liguria', IS: 'Sardinia',
+  GO: 'Friuli-Venezia Giulia', GR: 'Tuscany', IM: 'Liguria', IS: 'Molise',
   KR: 'Calabria', LC: 'Lombardy', LE: 'Apulia', LI: 'Tuscany', LO: 'Lombardy',
   LT: 'Lazio', LU: 'Tuscany', MB: 'Lombardy', MC: 'Marche', ME: 'Sicily',
   MI: 'Lombardy', MN: 'Lombardy', MO: 'Emilia-Romagna', MS: 'Tuscany',

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toPlaceCase } from "@/lib/benchData";
 
 export interface GoogleReview {
   id: string;
@@ -32,7 +33,10 @@ export const useCachedGoogleReviews = (limit = 50) => {
         .order("published_at", { ascending: false })
         .limit(limit);
       if (error) throw error;
-      return (data ?? []) as CachedGoogleReview[];
+      return data.map((review) => ({
+        ...review,
+        benches: review.benches && { name: toPlaceCase(review.benches.name) },
+      }));
     },
   });
 };
@@ -58,10 +62,10 @@ export const useGoogleReviews = (benchId?: number) => {
           .maybeSingle(),
       ]);
 
-      const reviews = (cached ?? []) as GoogleReview[];
+      const reviews: GoogleReview[] = cached ?? [];
       const isFresh =
         sync &&
-        Date.now() - new Date(sync.fetched_at as string).getTime() <
+        Date.now() - new Date(sync.fetched_at).getTime() <
           CACHE_TTL_MS;
 
       if (isFresh) return reviews;

@@ -1,58 +1,17 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import { useTheme } from "next-themes";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type RefObject } from "react";
+import { MapContainer, Marker, Popup, ZoomControl, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
-import "react-leaflet-cluster/dist/assets/MarkerCluster.Default.css";
 import { Crosshair } from "lucide-react";
 import { toast } from "sonner";
 import { type Bench } from "@/hooks/useBenches";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { prefersReducedMotion } from "@/lib/utils";
+import { benchIcon, clusterIcon } from "@/lib/benchIcon";
+import BaseTileLayer from "./BaseTileLayer";
 import BenchPopup from "./BenchPopup";
-
-// Fix default marker icon
-delete (L.Icon.Default.prototype as any)._getIconUrl;
-
-// Module-level cache: avoids recreating 461 SVG strings on every render
-const iconCache = new Map<number, L.DivIcon>();
-
-const createBenchIcon = (colors: string[] = [], benchId: number) => {
-  if (iconCache.has(benchId)) return iconCache.get(benchId)!;
-
-  const primaryColor = colors[0] || "#C4572A";
-  const secondaryColor = colors[1] || primaryColor;
-  // Include benchId in gradient IDs to prevent collisions when multiple SVGs
-  // with the same colors exist in the DOM simultaneously (browser resolves
-  // gradient by ID and can pick the wrong element in Firefox/Safari).
-  const gradId = `grad-${benchId}-${primaryColor.replace('#', '')}-${secondaryColor.replace('#', '')}`;
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" width="28" height="42">
-    <defs>
-      <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="50%" style="stop-color:${primaryColor};stop-opacity:1" />
-        <stop offset="50%" style="stop-color:${secondaryColor};stop-opacity:1" />
-      </linearGradient>
-    </defs>
-    <path d="M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z" fill="url(#${gradId})" stroke="#1a1a1a" stroke-width="1"/>
-    <circle cx="12" cy="11" r="5" fill="white" fill-opacity="0.9"/>
-    <rect x="8" y="9.5" width="8" height="1.5" rx="0.5" fill="${primaryColor}"/>
-    <rect x="9" y="11.5" width="1.5" height="3" rx="0.3" fill="${primaryColor}"/>
-    <rect x="13.5" y="11.5" width="1.5" height="3" rx="0.3" fill="${secondaryColor}"/>
-  </svg>`;
-
-  const icon = L.divIcon({
-    html: svg,
-    className: "bench-marker",
-    iconSize: [28, 42],
-    iconAnchor: [14, 42],
-    popupAnchor: [0, -42],
-  });
-
-  iconCache.set(benchId, icon);
-  return icon;
-};
 
 // "You are here" pulsing dot
 const locationIcon = L.divIcon({
@@ -68,42 +27,7 @@ const locationIcon = L.divIcon({
   iconAnchor: [8, 8],
 });
 
-// CARTO basemaps require an API key as of 2026; unauthenticated tiles come
-// back stamped "API KEY REQUIRED". The free tier (5M tiles/month) is enough
-// for this app. Key is website-restricted, so shipping it to the client is
-// expected. See https://carto.com/basemaps/apikey
-const CARTO_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
-
-const cartoTileUrl = (style: "light_all" | "dark_all") => {
-  const key = import.meta.env.VITE_CARTO_API_KEY;
-  const base = `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}.png`;
-  return key ? `${base}?key=${key}` : base;
-};
-
-function DarkTileLayer() {
-  return (
-    <TileLayer
-      attribution={CARTO_ATTRIBUTION}
-      url={cartoTileUrl("dark_all")}
-      subdomains="abcd"
-      maxZoom={20}
-    />
-  );
-}
-
-function LightTileLayer() {
-  return (
-    <TileLayer
-      attribution={CARTO_ATTRIBUTION}
-      url={cartoTileUrl("light_all")}
-      subdomains="abcd"
-      maxZoom={20}
-    />
-  );
-}
-
-function FitBounds({ benches, disabled }: { benches: Bench[]; disabled?: boolean }) {
+function FitBounds({ benches, isFiltered, disabled }: { benches: Bench[]; isFiltered: boolean; disabled?: boolean }) {
   const map = useMap();
   const lastSignatureRef = useRef<string | null>(null);
   // A stable signature of which benches are shown, independent of array
@@ -130,16 +54,20 @@ function FitBounds({ benches, disabled }: { benches: Bench[]; disabled?: boolean
     // 2. We have benches
     // 3. The set of benches has actually changed (e.g. filters updated)
     if (benches.length > 0 && signature !== lastSignatureRef.current) {
-      const bounds = L.latLngBounds(benches.map(b => [b.lat, b.lng]));
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
+      // 97% of the catalogue is in Italy: a dozen benches abroad shouldn't
+      // zoom the opening view out to all of Europe.
+      const italian = benches.filter((b) => b.country === "Italy");
+      const focus = !isFiltered && italian.length > 0 ? italian : benches;
+      const bounds = L.latLngBounds(focus.map((b) => [b.lat, b.lng]));
+      map.fitBounds(bounds, { padding: [24, 24], maxZoom: 10 });
       lastSignatureRef.current = signature;
     }
-  }, [map, benches, disabled, signature]);
+  }, [map, benches, isFiltered, disabled, signature]);
   return null;
 }
 
 /** Stores the Leaflet map instance in a ref so the outer component can access it. */
-function StoreMapRef({ mapRef }: { mapRef: React.MutableRefObject<L.Map | null> }) {
+function StoreMapRef({ mapRef }: { mapRef: RefObject<L.Map | null> }) {
   const map = useMap();
   useEffect(() => { 
     mapRef.current = map; 
@@ -151,7 +79,7 @@ function StoreMapRef({ mapRef }: { mapRef: React.MutableRefObject<L.Map | null> 
 function UserMarker({ position }: { position: L.LatLng | null }) {
   if (!position) return null;
   return (
-    <Marker position={position} icon={locationIcon}>
+    <Marker position={position} icon={locationIcon} title="La tua posizione">
       <Popup>La tua posizione</Popup>
     </Marker>
   );
@@ -177,7 +105,7 @@ function MapController({ centerId, benches, zoom }: { centerId: number | null; b
 
 interface BenchMarkersProps {
   benches: Bench[];
-  visitedIds: number[];
+  visitedSet: Set<number>;
   onToggleVisited: (id: number) => void;
   onSelectBench: (bench: Bench) => void;
   openPopupId?: number | null;
@@ -200,6 +128,15 @@ function MarkerWithPopup({
   onPopupClose?: (id: number) => void;
 }) {
   const markerRef = useRef<L.Marker>(null);
+  const title = `${bench.name}${visited ? ", visitata" : ""}`;
+
+  // react-leaflet only applies `title` when it creates the marker.
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+    marker.options.title = title;
+    marker.getElement()?.setAttribute("title", title);
+  }, [title]);
 
   useEffect(() => {
     if (shouldOpen && markerRef.current) {
@@ -218,12 +155,14 @@ function MarkerWithPopup({
     <Marker
       ref={markerRef}
       position={[bench.lat, bench.lng]}
-      icon={createBenchIcon(bench.colors, bench.id)}
+      icon={benchIcon(bench.colors, visited)}
+      title={title}
       eventHandlers={{
         popupclose: () => onPopupClose?.(bench.id),
       }}
     >
-      <Popup maxWidth={320} minWidth={280}>
+      {/* The top padding keeps the popup clear of the filter panel */}
+      <Popup maxWidth={320} minWidth={280} autoPanPaddingTopLeft={[16, 180]}>
         <BenchPopup
           bench={bench}
           visited={visited}
@@ -235,9 +174,7 @@ function MarkerWithPopup({
   );
 }
 
-function BenchMarkers({ benches, visitedIds, onToggleVisited, onSelectBench, openPopupId, onPopupClose, initialZoom = 8 }: BenchMarkersProps & { initialZoom?: number }) {
-  const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
-
+function BenchMarkers({ benches, visitedSet, onToggleVisited, onSelectBench, openPopupId, onPopupClose, initialZoom = 8 }: BenchMarkersProps & { initialZoom?: number }) {
   const isMobile = useIsMobile();
 
   // Desktop viewports fit far more pins, so break groups apart earlier and
@@ -254,6 +191,8 @@ function BenchMarkers({ benches, visitedIds, onToggleVisited, onSelectBench, ope
       // effect; force a remount by keying on the value it should take.
       key={`${disableClusteringAtZoom}-${maxClusterRadius}`}
       chunkedLoading
+      showCoverageOnHover={false}
+      iconCreateFunction={(cluster: { getChildCount: () => number }) => clusterIcon(cluster.getChildCount())}
       disableClusteringAtZoom={disableClusteringAtZoom}
       maxClusterRadius={maxClusterRadius}
     >
@@ -275,7 +214,9 @@ function BenchMarkers({ benches, visitedIds, onToggleVisited, onSelectBench, ope
 interface BenchMapProps {
   benches: Bench[];
   isLoading: boolean;
-  visitedIds: number[];
+  /** Whether a search or filter is narrowing the list. */
+  isFiltered: boolean;
+  visitedSet: Set<number>;
   onToggleVisited: (id: number) => void;
   onSelectBench: (bench: Bench) => void;
   openPopupId?: number | null;
@@ -290,8 +231,7 @@ export interface BenchMapHandle {
   flyTo: (latlng: [number, number], zoom?: number) => void;
 }
 
-const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading, visitedIds, onToggleVisited, onSelectBench, openPopupId, onPopupClose, isDrawerOpen, initialZoom = 8 }, ref) => {
-  const { resolvedTheme } = useTheme();
+const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading, isFiltered, visitedSet, onToggleVisited, onSelectBench, openPopupId, onPopupClose, isDrawerOpen, initialZoom = 8 }, ref) => {
   const mapRef = useRef<L.Map | null>(null);
   const [userPosition, setUserPosition] = useState<L.LatLng | null>(null);
   const [locating, setLocating] = useState(false);
@@ -304,7 +244,7 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
         const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
         setUserPosition(latlng);
         setLocating(false);
-        mapRef.current?.flyTo(latlng, 13, { duration: 1.5 });
+        mapRef.current?.flyTo(latlng, 13, { duration: 1.2, animate: !prefersReducedMotion() });
       },
       (err) => {
         setLocating(false);
@@ -321,7 +261,7 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
   }, [locating]);
 
   const flyTo = useCallback((latlng: [number, number], zoom: number = 13) => {
-    mapRef.current?.flyTo(latlng, zoom, { duration: 1.5 });
+    mapRef.current?.flyTo(latlng, zoom, { duration: 1.2, animate: !prefersReducedMotion() });
   }, []);
 
   useImperativeHandle(ref, () => ({ locate: handleLocate, locating, flyTo }), [handleLocate, locating, flyTo]);
@@ -331,15 +271,15 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
       {/* Desktop: indicators + GPS button */}
       <div className="absolute top-4 right-4 z-1001 hidden lg:flex items-center gap-2">
         {isLoading && (
-          <div className="bg-white/80 backdrop-blur-xs px-3 py-1.5 rounded-full shadow-xs border flex items-center gap-2">
+          <div className="bg-background/90 backdrop-blur-xs px-3 py-1.5 rounded-full shadow-xs border flex items-center gap-2">
             <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-medium text-muted-foreground">Aggiornamento...</span>
+            <span className="text-xs font-medium text-muted-foreground">Carico le panchine…</span>
           </div>
         )}
         <button
           onClick={handleLocate}
           disabled={locating}
-          className="w-9 h-9 flex items-center justify-center bg-background/90 backdrop-blur-xs rounded-full shadow-xs border hover:bg-muted transition-colors disabled:opacity-50"
+          className="size-11 flex items-center justify-center bg-background/95 rounded-full shadow-xs border hover:bg-muted transition-colors disabled:opacity-50"
           aria-label="Trova la mia posizione"
         >
           {locating ? (
@@ -352,10 +292,10 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
 
       {/* Mobile: loading indicator */}
       {isLoading && (
-        <div className="absolute top-4 right-4 z-1001 flex items-center lg:hidden">
-          <div className="bg-white/80 backdrop-blur-xs px-3 py-1.5 rounded-full shadow-xs border flex items-center gap-2">
-            <div className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-medium text-muted-foreground">Aggiornamento...</span>
+        <div role="status" className="absolute inset-x-0 bottom-40 z-1001 flex justify-center lg:hidden">
+          <div className="bg-background/95 px-4 py-2 rounded-full shadow-sm border flex items-center gap-2">
+            <div className="size-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm text-muted-foreground">Carico le panchine…</span>
           </div>
         </div>
       )}
@@ -364,16 +304,17 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
         center={[44.9, 9.5]}
         zoom={6}
         className="w-full h-full"
-        zoomControl={true}
+        zoomControl={false}
       >
-        {resolvedTheme === "dark" ? <DarkTileLayer /> : <LightTileLayer />}
-        <FitBounds benches={benches} disabled={!!openPopupId || isDrawerOpen} />
+        <BaseTileLayer />
+        <ZoomControl position="bottomright" zoomInTitle="Ingrandisci" zoomOutTitle="Riduci" />
+        <FitBounds benches={benches} isFiltered={isFiltered} disabled={!!openPopupId || isDrawerOpen} />
         <StoreMapRef mapRef={mapRef} />
         <MapController centerId={openPopupId || null} benches={benches} zoom={initialZoom} />
         <UserMarker position={userPosition} />
         <BenchMarkers
           benches={benches}
-          visitedIds={visitedIds}
+          visitedSet={visitedSet}
           onToggleVisited={onToggleVisited}
           onSelectBench={onSelectBench}
           openPopupId={openPopupId}
@@ -384,5 +325,7 @@ const BenchMap = forwardRef<BenchMapHandle, BenchMapProps>(({ benches, isLoading
     </div>
   );
 });
+
+BenchMap.displayName = "BenchMap";
 
 export default BenchMap;

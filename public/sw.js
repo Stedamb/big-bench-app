@@ -20,7 +20,7 @@ async function trimCache(cache) {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  if (!TILE_HOSTS.some((h) => url.hostname.includes(h))) return;
+  if (!TILE_HOSTS.some((h) => url.hostname === h || url.hostname.endsWith(`.${h}`))) return;
   event.respondWith(
     caches.match(event.request).then(
       (cached) =>

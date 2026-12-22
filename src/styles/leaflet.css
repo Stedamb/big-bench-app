@@ -5,7 +5,7 @@
    ========================================================================== */
 
 .leaflet-container {
-  font-family: var(--font-body) !important;
+  font-family: var(--font-sans) !important;
   background: hsl(var(--muted)) !important;
 }
 
@@ -14,7 +14,7 @@
   box-shadow: var(--shadow-card) !important;
   background: hsl(var(--card)) !important;
   color: hsl(var(--card-foreground)) !important;
-  font-family: var(--font-body) !important;
+  font-family: var(--font-sans) !important;
 }
 
 .leaflet-popup-tip {
@@ -31,4 +31,79 @@
   top: 8px !important;
   right: 8px !important;
   font-size: 18px !important;
+}
+
+/* Zoom buttons in the app's own control style */
+.leaflet-bar {
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: var(--radius) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.leaflet-bar a {
+  width: 40px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  background: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.leaflet-bar a:hover {
+  background: hsl(var(--muted)) !important;
+}
+
+.leaflet-bottom .leaflet-control-zoom {
+  margin: 0 16px 16px 0;
+}
+
+/* Phones zoom by pinching; the space belongs to the map */
+@media (max-width: 1023px) {
+  .leaflet-control-zoom {
+    display: none;
+  }
+}
+
+.leaflet-control-attribution {
+  background: hsl(var(--background) / 0.85) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.leaflet-control-attribution a {
+  color: inherit !important;
+  text-decoration: underline;
+}
+
+.leaflet-marker-icon:focus-visible {
+  outline: 3px solid hsl(var(--ring));
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.bench-cluster {
+  border-radius: 9999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border: 2px solid hsl(var(--background));
+  box-shadow: 0 2px 6px hsl(20 20% 10% / 0.3);
+  font: 600 14px/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Leaflet sets display:block inline on the icon itself, so centre inside it */
+.bench-cluster > span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+/* Keyless OSM fallback has no dark style, so derive one */
+.dark .tiles-dimmed {
+  filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.85) saturate(0.4);
+}
+
+/* Leaflet paints every link in the map blue, buttons included */
+.leaflet-container .leaflet-popup-content a {
+  color: inherit;
 }

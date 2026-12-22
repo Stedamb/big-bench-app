@@ -1,65 +1,38 @@
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { ChevronRight } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { useState, useMemo } from "react";
-import { ChevronDown } from "lucide-react";
-import { type Bench } from "@/hooks/useBenches";
+import type { Bench } from "@/hooks/useBenches";
 
 interface ProgressTrackerProps {
-  visitedIds: number[];
-  benches:    Bench[];
-  isLoading:  boolean;
+  visitedSet: Set<number>;
+  benches: Bench[];
 }
 
-const ProgressTracker = ({ visitedIds, benches, isLoading }: ProgressTrackerProps) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const visitedSet = useMemo(() => new Set(visitedIds), [visitedIds]);
+/** Running total on the map; opens the passport, where the full breakdown lives. */
+const ProgressTracker = ({ visitedSet, benches }: ProgressTrackerProps) => {
+  const total = benches.length;
+  const visited = useMemo(
+    () => benches.filter((b) => visitedSet.has(b.id)).length,
+    [benches, visitedSet],
+  );
 
-  const total        = benches.length;
-  const visitedCount = useMemo(() => benches.filter(b => visitedSet.has(b.id)).length, [benches, visitedSet]);
-  const regionsCount = useMemo(() => new Set(benches.filter(b => visitedSet.has(b.id)).map(b => b.region)).size, [benches, visitedSet]);
-  const totalRegions = useMemo(() => new Set(benches.map(b => b.region)).size, [benches]);
-  const visitedPct   = total ? (visitedCount / total) * 100 : 0;
-  const regionsPct   = totalRegions ? (regionsCount / totalRegions) * 100 : 0;
-
-  if (isLoading) return null;
+  if (total === 0) return null;
 
   return (
-    <div className="bg-background/90 backdrop-blur-md rounded-2xl border border-border shadow-md overflow-hidden w-full">
-      <button
-        onClick={() => setIsOpen(!isOpen)}
-        className="w-full px-5 py-4 flex items-center justify-between text-sm font-medium hover:bg-muted/40 transition-colors"
-      >
-        <span className="text-foreground">Il tuo percorso</span>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground tabular-nums">
-              {visitedCount}/{total}
-            </span>
-            <div className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}>
-              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
-            </div>
-          </div>
-      </button>
-
-      <div className={`grid transition-all duration-300 ease-in-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
-        <div className="overflow-hidden">
-          <div className="px-5 pb-5 pt-2 border-t border-border space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Panchine</span>
-                <span className="tabular-nums">{visitedCount} / {total}</span>
-              </div>
-              <Progress value={visitedPct} />
-            </div>
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Regioni</span>
-                <span className="tabular-nums">{regionsCount} / {totalRegions}</span>
-              </div>
-              <Progress value={regionsPct} />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Link
+      to="/progress"
+      className="block rounded-xl border border-border bg-background/95 px-4 py-3 shadow-md transition-colors hover:bg-muted"
+    >
+      <span className="mb-2 flex items-center justify-between text-sm">
+        <span className="font-medium">Il tuo passaporto</span>
+        <span className="flex items-center gap-1 text-muted-foreground tabular-nums">
+          {visited} di {total}
+          <ChevronRight aria-hidden className="size-4" />
+        </span>
+      </span>
+      <Progress value={(visited / total) * 100} aria-label="Panchine visitate" className="h-1.5" />
+    </Link>
   );
 };
 

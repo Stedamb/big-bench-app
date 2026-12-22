@@ -45,14 +45,14 @@ const NavMenu = () => {
         <button
           onClick={() => playHaptic("light")}
           aria-label="Apri menu"
-          className="flex items-center justify-center w-8 h-8 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150"
+          className="flex items-center justify-center size-11 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150"
         >
           <Menu className="w-4 h-4" />
         </button>
       </Drawer.Trigger>
 
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-2000 bg-black/30 backdrop-blur-xs" />
+        <Drawer.Overlay className="fixed inset-0 z-2000 bg-black/30" />
 
         <Drawer.Content
           className={cn(
@@ -61,6 +61,7 @@ const NavMenu = () => {
             "bg-background border-l border-border shadow-lg",
             "outline-hidden"
           )}
+          aria-describedby={undefined}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-border">
@@ -68,27 +69,29 @@ const NavMenu = () => {
               <div className="w-7 h-7 rounded-md bg-primary/10 border border-primary/20 flex items-center justify-center">
                 <Mountain className="w-3.5 h-3.5 text-primary" />
               </div>
-              <span className="font-display text-base text-foreground">Big Bench</span>
+              <Drawer.Title className="font-display text-lg text-foreground">Big Bench</Drawer.Title>
             </div>
             <button
               onClick={() => setOpen(false)}
               aria-label="Chiudi menu"
-              className="w-7 h-7 rounded-md border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
+              className="size-11 rounded-lg border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-all"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
 
           {/* Nav links */}
-          <nav className="flex-1 flex flex-col px-3 py-4 gap-1 overflow-y-auto">
+          <nav aria-label="Principale" className="flex-1 flex flex-col px-3 py-4 gap-1 overflow-y-auto">
             {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
               const active = location.pathname === to;
               return (
-                <button
+                <Link
                   key={to}
-                  onClick={() => handleNav(to)}
+                  to={to}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 text-left w-full",
+                    "flex items-center gap-3 px-3 min-h-12 py-2.5 rounded-lg text-base font-medium transition-all duration-150 text-left w-full",
                     active
                       ? "bg-primary/8 text-primary"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted"
@@ -96,7 +99,7 @@ const NavMenu = () => {
                 >
                   <Icon className="w-4 h-4 shrink-0" />
                   {label}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -110,7 +113,7 @@ const NavMenu = () => {
                 setTheme(resolvedTheme === "dark" ? "light" : "dark");
                 setOpen(false);
               }}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150 w-full"
+              className="flex items-center gap-3 px-3 min-h-12 py-2.5 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150 w-full"
             >
               {resolvedTheme === "dark"
                 ? <><Sun className="w-4 h-4" /> Modalità chiara</>
@@ -120,29 +123,29 @@ const NavMenu = () => {
 
             {user ? (
               <>
-                <div className="flex items-center gap-3 px-3 py-2.5">
+                <div className="flex items-center gap-3 px-3 min-h-12 py-2.5">
                   <Avatar className="w-8 h-8 shrink-0">
-                    <AvatarImage src={user.user_metadata?.avatar_url} />
+                    <AvatarImage src={user.user_metadata?.avatar_url || user.user_metadata?.picture} alt="" />
                     <AvatarFallback className="bg-primary/10 text-primary text-xs font-medium">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="overflow-hidden leading-tight">
-                    <p className="text-sm font-medium truncate">
+                    <p className="text-base font-medium truncate">
                       {userName || user.email?.split("@")[0] || "Utente"}
                     </p>
-                    <p className="text-[11px] text-muted-foreground truncate">{user.email}</p>
+                    <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => handleNav("/settings")}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150 w-full"
+                  className="flex items-center gap-3 px-3 min-h-12 py-2.5 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-all duration-150 w-full"
                 >
                   <SettingsIcon className="w-4 h-4" /> Impostazioni
                 </button>
                 <button
                   onClick={handleSignOut}
-                  className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-destructive hover:bg-destructive/8 transition-all duration-150 w-full"
+                  className="flex items-center gap-3 px-3 min-h-12 py-2.5 rounded-lg text-base font-medium text-destructive hover:bg-destructive/8 transition-all duration-150 w-full"
                 >
                   <LogOut className="w-4 h-4" /> Esci
                 </button>
@@ -150,7 +153,7 @@ const NavMenu = () => {
             ) : (
               <button
                 onClick={() => handleNav("/auth")}
-                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-all duration-150 w-full"
+                className="flex items-center justify-center gap-2 px-4 min-h-12 py-2.5 rounded-lg bg-primary text-primary-foreground text-base font-medium hover:bg-primary/90 transition-all duration-150 w-full"
               >
                 <LogIn className="w-4 h-4" /> Accedi
               </button>
